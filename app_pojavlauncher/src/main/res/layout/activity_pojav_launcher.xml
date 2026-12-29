@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_obsidian">
     <androidx.fragment.app.FragmentContainerView android:id="@+id/container_fragment" android:name="net.kdt.pojavlaunch.fragments.MainMenuFragment" android:layout_width="match_parent" android:layout_height="match_parent"/>
-    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="12dp" android:background="@drawable/bg_obsidian_card" android:gravity="center_vertical" android:orientation="horizontal" android:padding="4dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_margin="14dp" android:background="@drawable/bg_obsidian_card" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="6dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:elevation="8dp">
         <com.kdt.mcgui.AccountSpinner android:id="@+id/account_spinner" android:layout_width="220dp" android:layout_height="@dimen/_42sdp" android:dropDownWidth="wrap_content" android:dropDownVerticalOffset="@dimen/_42sdp"/>
         <ImageButton android:id="@+id/setting_button" android:layout_width="@dimen/_46sdp" android:layout_height="@dimen/_42sdp" android:background="?attr/selectableItemBackground" android:src="@drawable/ic_px_sliders" android:scaleType="fitCenter"/>
     </LinearLayout>

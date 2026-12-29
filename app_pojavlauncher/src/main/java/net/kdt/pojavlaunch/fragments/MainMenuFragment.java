@@ -6,6 +6,7 @@ import static net.kdt.pojavlaunch.Tools.shareLog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -61,6 +62,8 @@ public class MainMenuFragment extends Fragment {
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
+        mPlayButton.setText("\u25B6   JOGAR");
+        mPlayButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
         mNavPlayButton.setOnClickListener(v -> mPlayButton.performClick());
