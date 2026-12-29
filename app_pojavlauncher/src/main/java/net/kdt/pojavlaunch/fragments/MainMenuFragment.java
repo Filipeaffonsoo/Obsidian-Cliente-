@@ -29,6 +29,7 @@ import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
+import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.utils.FileUtils;
 import net.kdt.pojavlaunch.utils.jre.GameRunner;
@@ -51,21 +52,21 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        Button mNewsButton = view.findViewById(R.id.news_button);
-        Button mDiscordButton = view.findViewById(R.id.social_media_button);
-        Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
-        Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
+        Button mNavPlayButton = view.findViewById(R.id.nav_play_button);
+        Button mNavVersionsButton = view.findViewById(R.id.nav_versions_button);
+        Button mNavControlsButton = view.findViewById(R.id.nav_controls_button);
+        Button mNavSettingsButton = view.findViewById(R.id.nav_settings_button);
         Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
+        Button mModsButton = view.findViewById(R.id.mods_button);
 
         ImageButton mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         Button mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
 
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
-        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
-        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
+        mNavPlayButton.setOnClickListener(v -> mPlayButton.performClick());
+        mNavVersionsButton.setOnClickListener(v -> mVersionSpinner.performClick());
+        mNavControlsButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
+        mNavSettingsButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
         mPlayButton.setOnClickListener(v -> {
@@ -96,15 +97,26 @@ public class MainMenuFragment extends Fragment {
         }
         });
 
-        mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
 
         mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
 
-
-        mNewsButton.setOnLongClickListener((v)->{
-            Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
-            return true;
+        // Obsidian Cliente: MODS button only on modded instances
+        Instance selected = Instances.loadSelectedInstance();
+        String vid = (selected != null && selected.versionId != null) ? selected.versionId.toLowerCase() : "";
+        boolean modded = vid.contains("fabric") || vid.contains("forge") || vid.contains("quilt") || vid.contains("neoforge");
+        mModsButton.setVisibility(modded ? View.VISIBLE : View.GONE);
+        View.OnClickListener openMods = (v)-> Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, null);
+        mModsButton.setOnClickListener(openMods);
+        Button tabMods = view.findViewById(R.id.tab_mods_button);
+        tabMods.setVisibility(modded ? View.VISIBLE : View.GONE);
+        tabMods.setOnClickListener(openMods);
+        view.findViewById(R.id.tab_opt_button).setOnClickListener(v -> {
+            if (modded) openMods.onClick(v);
+            else Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null);
         });
+        view.findViewById(R.id.tab_settings_button).setOnClickListener(v -> Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
+
+
     }
 
     private void openGameDirectory(Context context) {
