@@ -124,7 +124,7 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
     private void computeVisibility(){
         requirePreference("force_vsync", SwitchPreferenceCompat.class)
                 .setVisible(LauncherPreferences.PREF_USE_ALTERNATE_SURFACE);
-       String currentRenderer = LauncherPreferences.DEFAULT_PREF.getString("renderer", "opengles2");
+       String currentRenderer = LauncherPreferences.DEFAULT_PREF.getString("renderer", "opengles_mobileglues");
        boolean isMobileGluesRenderer = "opengles_mobileglues".equals(currentRenderer);
        requirePreference("renderer_settings", Preference.class).setVisible(isMobileGluesRenderer);
         updateDriversPref();

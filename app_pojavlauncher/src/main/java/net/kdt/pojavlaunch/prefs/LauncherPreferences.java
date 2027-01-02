@@ -85,7 +85,18 @@ public class LauncherPreferences {
         Tools.initStorageConstants(ctx);
         boolean isDevicePowerful = isDevicePowerful(ctx);
 
-        PREF_RENDERER = DEFAULT_PREF.getString("renderer", "opengles2");
+        // Obsidian Cliente 4.0: MobileGlues e o renderizador padrao (GPU Mali fraca).
+        // Migracao unica: quem estava no Holy GL4ES (opengles2, que falha com
+        // eglCreateContext em aparelho fraco) passa pra MobileGlues uma vez;
+        // se trocar de volta nas configuracoes, a escolha fica respeitada.
+        if (!DEFAULT_PREF.getBoolean("obsidian4_renderer_migrated", false)) {
+            String currentRenderer = DEFAULT_PREF.getString("renderer", "opengles_mobileglues");
+            if ("opengles2".equals(currentRenderer)) {
+                DEFAULT_PREF.edit().putString("renderer", "opengles_mobileglues").apply();
+            }
+            DEFAULT_PREF.edit().putBoolean("obsidian4_renderer_migrated", true).apply();
+        }
+        PREF_RENDERER = DEFAULT_PREF.getString("renderer", "opengles_mobileglues");
         PREF_BUTTONSIZE = DEFAULT_PREF.getInt("buttonscale", 100);
         PREF_MOUSESCALE = DEFAULT_PREF.getInt("mousescale", 100)/100f;
         PREF_MOUSESPEED = ((float)DEFAULT_PREF.getInt("mousespeed",100))/100f;
@@ -169,8 +180,8 @@ public class LauncherPreferences {
         if (is32BitsDevice()) return 696;
 
         if (deviceRam < 3064) return 936;
-        if (deviceRam < 4096) return 1144;
-        if (deviceRam < 6144) return 1536;
+        if (deviceRam < 4096) return 1024;
+        if (deviceRam < 6144) return 1024; // Obsidian 4.0: ~1400MB livres, deixa folga pro sistema
         return 2048; //Default RAM allocation for 64 bits
     }
 
@@ -182,6 +193,8 @@ public class LauncherPreferences {
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         int minSide = Math.min(metrics.widthPixels, metrics.heightPixels);
         int targetSide = isDevicePowerful ? 1080 : 720;
+        // Obsidian Cliente 4.0: aparelho fraco comeca em 60% de resolucao
+        if (!isDevicePowerful) return 60;
         if (minSide <= targetSide) return 100; // No need to scale down
 
         float ratio = (100f * targetSide / minSide);

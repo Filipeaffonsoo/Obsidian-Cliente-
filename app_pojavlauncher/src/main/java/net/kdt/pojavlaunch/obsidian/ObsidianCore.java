@@ -102,7 +102,7 @@ public final class ObsidianCore {
     static Recommendation recommendJava(int totalRamMb, int cpuCores) {
         int render, resolution, alloc, graphics, fps;
         if (totalRamMb <= 4500) {
-            render = 5; resolution = 60; alloc = 1536; graphics = 0; fps = 60;
+            render = 4; resolution = 60; alloc = 1024; graphics = 0; fps = 60;
         } else if (totalRamMb <= 6500) {
             render = 6; resolution = 70; alloc = 2048; graphics = 0; fps = 60;
         } else if (totalRamMb <= 8500) {
@@ -175,6 +175,10 @@ public final class ObsidianCore {
             entries.put("renderClouds", rec.graphicsMode == 1 ? "true" : "false");
             entries.put("entityShadows", rec.graphicsMode == 1 ? "true" : "false");
             entries.put("ao", rec.graphicsMode == 1 ? "2" : "0");
+            entries.put("clouds", rec.graphicsMode == 1 ? "true" : "false");
+            entries.put("biomeBlendRadius", rec.graphicsMode == 1 ? "2" : "0");
+            entries.put("mipmapLevels", rec.graphicsMode == 1 ? "4" : "0");
+            entries.put("entityDistanceScaling", rec.graphicsMode == 1 ? "1.0" : "0.5");
 
             StringBuilder out = new StringBuilder();
             for (Map.Entry<String, String> e : entries.entrySet()) {

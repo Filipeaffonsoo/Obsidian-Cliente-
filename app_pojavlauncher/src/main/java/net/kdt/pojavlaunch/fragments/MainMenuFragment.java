@@ -11,6 +11,9 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Toast;
+import android.view.ViewGroup;
+import android.content.SharedPreferences;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
@@ -115,7 +118,9 @@ public class MainMenuFragment extends Fragment {
         tabMods.setVisibility(modded ? View.VISIBLE : View.GONE);
         tabMods.setOnClickListener(openMods);
         view.findViewById(R.id.tab_opt_button).setOnClickListener(v -> showOptimizationDialog());
-        view.findViewById(R.id.tab_settings_button).setOnClickListener(v -> Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
+        applySavedLayout(view);
+        View editLayout = view.findViewById(R.id.edit_layout_button);
+        if (editLayout != null) editLayout.setOnClickListener(v -> showLayoutEditor(view));
 
 
     }
@@ -172,5 +177,88 @@ public class MainMenuFragment extends Fragment {
     private void runInstallerWithConfirmation() {
         if(!ProgressLayout.ensureNoOngoingTasks(requireContext())) return;
         mModInstallerLauncher.launch(null);
+    }
+
+    // Obsidian Cliente 4.0: editor de layout da tela principal.
+    // Ele pode mover a barra lateral (esquerda/direita) e reordenar os
+    // blocos (hero, versao+JOGAR, abas). Salvo nas preferencias.
+    private static final String[] LAYOUT_BLOCKS = {"hero", "version", "tabs"};
+
+    private void applySavedLayout(View root) {
+        try {
+            SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+            if (prefs == null) return;
+            ViewGroup main = root.findViewById(R.id.fragment_menu_main);
+            View sidebar = root.findViewById(R.id.sidebar_container);
+            View content = root.findViewById(R.id.content_container);
+            if (main != null && sidebar != null && content != null) {
+                boolean right = prefs.getBoolean("obsidian_layout_sidebar_right", false);
+                main.removeView(sidebar);
+                main.addView(sidebar, right ? main.getChildCount() : 0);
+            }
+            if (content instanceof ViewGroup) {
+                String order = prefs.getString("obsidian_layout_order", "hero,version,tabs");
+                ViewGroup cg = (ViewGroup) content;
+                java.util.Map<String, View> blocks = new java.util.HashMap<>();
+                blocks.put("hero", root.findViewById(R.id.hero_card));
+                blocks.put("version", root.findViewById(R.id.version_play_row));
+                blocks.put("tabs", root.findViewById(R.id.tabs_row));
+                for (View b : blocks.values()) if (b != null) cg.removeView(b);
+                java.util.Set<String> added = new java.util.HashSet<>();
+                for (String key : order.split(",")) {
+                    View b = blocks.get(key.trim());
+                    if (b != null && added.add(key.trim())) cg.addView(b);
+                }
+                for (String key : LAYOUT_BLOCKS) {
+                    View b = blocks.get(key);
+                    if (b != null && added.add(key)) cg.addView(b);
+                }
+            }
+        } catch (Throwable ignored) {
+            // layout nunca pode quebrar a tela principal
+        }
+    }
+
+    private void showLayoutEditor(View root) {
+        SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+        if (prefs == null) return;
+        String[] items = {
+                "Barra lateral: esquerda/direita",
+                "Subir bloco do titulo (hero)",
+                "Descer bloco do titulo (hero)",
+                "Subir versao + JOGAR",
+                "Descer versao + JOGAR",
+                "Subir abas (Mods/Otimizacao)",
+                "Descer abas (Mods/Otimizacao)",
+                "Restaurar layout padrao"
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Editar layout")
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        boolean right = prefs.getBoolean("obsidian_layout_sidebar_right", false);
+                        prefs.edit().putBoolean("obsidian_layout_sidebar_right", !right).apply();
+                    } else if (which == 7) {
+                        prefs.edit().remove("obsidian_layout_sidebar_right")
+                                .remove("obsidian_layout_order").apply();
+                    } else {
+                        String block = LAYOUT_BLOCKS[(which - 1) / 2];
+                        int dir = ((which - 1) % 2 == 0) ? -1 : 1;
+                        java.util.List<String> order = new java.util.ArrayList<>(
+                                java.util.Arrays.asList(prefs.getString(
+                                        "obsidian_layout_order", "hero,version,tabs").split(",")));
+                        int i = order.indexOf(block);
+                        int j = i + dir;
+                        if (i >= 0 && j >= 0 && j < order.size()) {
+                            java.util.Collections.swap(order, i, j);
+                            prefs.edit().putString("obsidian_layout_order",
+                                    String.join(",", order)).apply();
+                        }
+                    }
+                    applySavedLayout(root);
+                    Toast.makeText(requireContext(), "Layout atualizado", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Fechar", null)
+                .show();
     }
 }

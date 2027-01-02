@@ -18,7 +18,7 @@ static def getDateSeconds() {
 }
 
 def getVersionName = {
-    String semVer = "1.2"
+    String semVer = "4.0"
 
     def taskNames = project.gradle.startParameter.taskNames
             .collect { it.toLowerCase() }
@@ -50,7 +50,7 @@ def getVersionName = {
         def branchName = currentBranch.getName()
         def commitAbbreviation = latestCommit.abbreviatedId
 
-        return "pojav-legacy-${dateToday}-${commitAbbreviation}-${branchName}-${buildLabel}-${semVer}"
+        return "obsidian-cliente-${dateToday}-${commitAbbreviation}-${branchName}-${buildLabel}-${semVer}"
     }
 }
 
@@ -145,8 +145,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "PojavLauncher (Debug)"
-            resValue "string", "app_short_name", "PojavLauncher (Debug)"
+            resValue "string", "app_name", "Obsidian Cliente"
+            resValue "string", "app_short_name", "Obsidian Cliente"
             resValue 'string', 'application_package', 'net.kdt.pojavlaunch.debug'
             resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.scoped.gamefolder.debug'
         }
@@ -166,8 +166,8 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customRelease
-            resValue "string", "app_name", "PojavLauncher (Minecraft: Java Edition for Android)"
-            resValue "string", "app_short_name", "PojavLauncher"
+            resValue "string", "app_name", "Obsidian Cliente"
+            resValue "string", "app_short_name", "Obsidian Cliente"
             resValue 'string', 'application_package', 'net.kdt.pojavlaunch'
             resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.scoped.gamefolder'
         }
@@ -180,8 +180,8 @@ android {
             initWith release
             signingConfig signingConfigs.customDebug // WIP, changeme
             applicationIdSuffix '.pub'
-            resValue "string", "app_name", "PojavLauncher (Nightly)"
-            resValue "string", "app_short_name", "PojavLauncher (Nightly)"
+            resValue "string", "app_name", "Obsidian Cliente"
+            resValue "string", "app_short_name", "Obsidian Cliente"
             resValue 'string', 'application_package', 'net.kdt.pojavlaunch.pub'
             resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.pub.scoped.gamefolder'
             matchingFallbacks += List.of("release")

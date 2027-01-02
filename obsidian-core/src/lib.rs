@@ -28,13 +28,13 @@ pub struct Recommendation {
 
 /// Escolhe o preset pelo total de RAM do aparelho e numero de nucleos.
 /// Pensado pra celular fraco primeiro: 4 GB cai no preset leve
-/// (5 chunks, 60% de resolucao, 1536 MB pra JVM).
+/// (4 chunks, 60% de resolucao, 1024 MB pra JVM).
 pub fn recommend(total_ram_mb: i32, cpu_cores: i32) -> Recommendation {
     let mut rec = if total_ram_mb <= 4500 {
         Recommendation {
-            render_distance: 5,
+            render_distance: 4,
             resolution_percent: 60,
-            ram_alloc_mb: 1536,
+            ram_alloc_mb: 1024,
             graphics_mode: 0,
             target_fps: 60,
         }
@@ -199,9 +199,9 @@ mod tests {
     fn moto_g05_4gb_cai_no_preset_leve() {
         // Moto G05: 4 GB de RAM, 8 nucleos.
         let rec = recommend(4096, 8);
-        assert_eq!(rec.render_distance, 5);
+        assert_eq!(rec.render_distance, 4);
         assert_eq!(rec.resolution_percent, 60);
-        assert_eq!(rec.ram_alloc_mb, 1536);
+        assert_eq!(rec.ram_alloc_mb, 1024);
         assert_eq!(rec.graphics_mode, 0);
         assert_eq!(rec.target_fps, 60);
     }
@@ -233,9 +233,9 @@ mod tests {
     fn pack_e_desempacota() {
         let rec = recommend(4096, 8);
         let packed = pack(&rec);
-        assert_eq!(packed & 0xff, 5);
+        assert_eq!(packed & 0xff, 4);
         assert_eq!((packed >> 8) & 0xff, 60);
-        assert_eq!((packed >> 16) & 0xffff, 1536);
+        assert_eq!((packed >> 16) & 0xffff, 1024);
         assert_eq!((packed >> 32) & 0xff, 0);
         assert_eq!((packed >> 40) & 0xffff, 60);
     }
@@ -243,7 +243,7 @@ mod tests {
     #[test]
     fn nota_de_leveza() {
         // Preset leve tem que ser bem mais leve que o forte.
-        let leve = lightness_score(1536, 5, 60, 60);
+        let leve = lightness_score(1024, 4, 60, 60);
         let pesado = lightness_score(4096, 12, 100, 120);
         assert!(leve > 85, "leve={leve}");
         assert!(pesado < 50, "pesado={pesado}");
