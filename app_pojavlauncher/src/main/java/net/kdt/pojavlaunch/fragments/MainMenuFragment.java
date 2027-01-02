@@ -30,6 +30,7 @@ import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
+import net.kdt.pojavlaunch.obsidian.ObsidianCore;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.utils.FileUtils;
@@ -113,13 +114,39 @@ public class MainMenuFragment extends Fragment {
         Button tabMods = view.findViewById(R.id.tab_mods_button);
         tabMods.setVisibility(modded ? View.VISIBLE : View.GONE);
         tabMods.setOnClickListener(openMods);
-        view.findViewById(R.id.tab_opt_button).setOnClickListener(v -> {
-            if (modded) openMods.onClick(v);
-            else Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null);
-        });
+        view.findViewById(R.id.tab_opt_button).setOnClickListener(v -> showOptimizationDialog());
         view.findViewById(R.id.tab_settings_button).setOnClickListener(v -> Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, "SETTINGS_FRAGMENT", null));
 
 
+    }
+
+    // Obsidian Cliente: otimizacao calculada pelo nucleo Rust.
+    private void showOptimizationDialog() {
+        Context context = requireContext();
+        ObsidianCore.Recommendation rec = ObsidianCore.recommend(context);
+        int score = ObsidianCore.lightnessScore(rec);
+        String message = "Pro teu aparelho o nucleo Rust recomenda:\n\n"
+                + "• Distancia de renderizacao: " + rec.renderDistance + " chunks\n"
+                + "• Resolucao: " + rec.resolutionPercent + "%\n"
+                + "• RAM do jogo: " + rec.ramAllocMb + " MB\n"
+                + "• Graficos: " + (rec.graphicsMode == 1 ? "Bonitos" : "Rapidos") + "\n"
+                + "• FPS alvo: " + rec.targetFps + "\n"
+                + "• Nota de leveza: " + score + "/100\n\n"
+                + "Aplicar no options.txt da instancia selecionada?";
+        new AlertDialog.Builder(context)
+                .setTitle("Otimizacao (nucleo Rust)")
+                .setMessage(message)
+                .setPositiveButton("Aplicar", (d, w) -> {
+                    Instance instance = Instances.loadSelectedInstance();
+                    boolean ok = instance != null
+                            && ObsidianCore.applyToOptions(instance.getGameDirectory(), rec);
+                    Toast.makeText(context,
+                            ok ? "Otimizacao aplicada! Abre o jogo pra testar."
+                                    : "Nao consegui aplicar na instancia.",
+                            Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     private void openGameDirectory(Context context) {
